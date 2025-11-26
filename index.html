@@ -1,1 +1,456 @@
-https://claude.ai/artifacts/39af8953-3582-466b-b074-805d30bb8de0
+import React, { useState } from 'react';
+import { ChevronDown, ChevronUp, Download } from 'lucide-react';
+
+const MatskvardiVerkefni = () => {
+  const [expandedSections, setExpandedSections] = useState({});
+  const [studentName, setStudentName] = useState('');
+  const [projectTitle, setProjectTitle] = useState('');
+  const [selectedScores, setSelectedScores] = useState({});
+  const [comments, setComments] = useState({});
+
+  const toggleSection = (section) => {
+    setExpandedSections(prev => ({
+      ...prev,
+      [section]: !prev[section]
+    }));
+  };
+
+  const handleScoreChange = (criterionId, score) => {
+    setSelectedScores(prev => ({
+      ...prev,
+      [criterionId]: score
+    }));
+  };
+
+  const handleCommentChange = (criterionId, text) => {
+    setComments(prev => ({
+      ...prev,
+      [criterionId]: text
+    }));
+  };
+
+  const calculateTotal = () => {
+    const scores = Object.values(selectedScores);
+    if (scores.length === 0) return 0;
+    const sum = scores.reduce((a, b) => a + b, 0);
+    return (sum / scores.length).toFixed(1);
+  };
+
+  const exportResults = () => {
+    const total = calculateTotal();
+    let result = `MATSSKÝRSLA\n\n`;
+    result += `Nemandi: ${studentName || 'Ekki gefið upp'}\n`;
+    result += `Verkefni: ${projectTitle || 'Ekki gefið upp'}\n`;
+    result += `Heildareinkunn: ${total}/10\n\n`;
+    result += `=${'='.repeat(50)}\n\n`;
+
+    criteria.forEach(criterion => {
+      const score = selectedScores[criterion.id];
+      const comment = comments[criterion.id];
+      result += `${criterion.title}\n`;
+      result += `Einkunn: ${score !== undefined ? score + '/10' : 'Ekki gefin'}\n`;
+      if (comment) {
+        result += `Athugasemd: ${comment}\n`;
+      }
+      result += `\n`;
+    });
+
+    const blob = new Blob([result], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `mat_${studentName || 'nemandi'}.txt`;
+    a.click();
+  };
+
+  const criteria = [
+    {
+      id: 'heimildir',
+      title: '1. Heimildir og rannsóknarvinna',
+      weight: 25,
+      categories: [
+        {
+          level: 'Framúrskarandi (9-10)',
+          score: 9.5,
+          color: 'bg-green-50 border-green-500',
+          items: [
+            'Heimildaskrá rétt uppsett samkvæmt APA kerfinu',
+            '3 eða fleiri mismunandi, gæða heimildir',
+            'Að minnsta kosti 2 ritrýndar heimildir úr fagtímaritum',
+            'Heimildir vel umorðaðar í texta, ekki eingöngu bein tilvitnun',
+            'Greinar skrifaðar af sérfræðingum, birtar á háskólasíðum',
+            'Engin pólitísk skekkja í heimildavali',
+            'Höfundur og dagsetning gefin upp fyrir allar heimildir',
+            'Verkefnið byggir á rannsóknum, ekki á gervigreind eða Wikipedia',
+            'Vefsíður vel skoðaðar með tilliti til trúverðugleika'
+          ]
+        },
+        {
+          level: 'Góð vinna (7-8)',
+          score: 7.5,
+          color: 'bg-blue-50 border-blue-500',
+          items: [
+            'Heimildaskrá að mestu rétt uppsett',
+            '2-3 heimildir, flestar af gæðum',
+            'Að minnsta kosti 1 ritrýnd heimild',
+            'Heimildir vel notaðar en stundum beint afritaðar',
+            'Flestar heimildir traustar',
+            'Smávægilegir annmarkar á APA sniði'
+          ]
+        },
+        {
+          level: 'Ásættanleg vinna (5-6)',
+          score: 5.5,
+          color: 'bg-yellow-50 border-yellow-500',
+          items: [
+            'Heimildaskrá til staðar en með nokkrum villum',
+            '2 heimildir, gæði misjöfn',
+            'Engar eða mjög fáar ritrýndar heimildir',
+            'Heimildir ekki nægilega vel umorðaðar',
+            'Sumar heimildir af vafasömum gæðum (t.d. Wikipedia)',
+            'Vantar upplýsingar um höfund eða dagsetningu'
+          ]
+        },
+        {
+          level: 'Þarfnast endurbóta (0-4)',
+          score: 2,
+          color: 'bg-red-50 border-red-500',
+          items: [
+            'Heimildaskrá vantar eða er mjög ábótavant',
+            'Færri en 2 heimildir',
+            'Engar ritrýndar heimildir',
+            'Byggt að mestu á gervigreind eða Wikipedia',
+            'Heimildir ekki réttar eða ótrúverðugar',
+            'APA snið ekki notað'
+          ]
+        }
+      ]
+    },
+    {
+      id: 'framsetning',
+      title: '2. Framsetning og glærur',
+      weight: 25,
+      categories: [
+        {
+          level: 'Framúrskarandi (9-10)',
+          score: 9.5,
+          color: 'bg-green-50 border-green-500',
+          items: [
+            'Flottar og fallegar glærur með góðri sjónrænni hönnun',
+            'Litríkar glærur með fjölbreyttum myndum og grafík',
+            'Einfaldar og hnitmiðaðar glærur með stikkorðum',
+            'Stuttir og góðir punktar, ekki mikill texti',
+            'Snyrtilegar og skreyttar glærur sem vekja áhuga',
+            'Skýrt skipulag og góður frágangsur',
+            'Fjölbreytni í uppsetningu',
+            'Ekki bara svarthvítar glærur'
+          ]
+        },
+        {
+          level: 'Góð vinna (7-8)',
+          score: 7.5,
+          color: 'bg-blue-50 border-blue-500',
+          items: [
+            'Glærur snyrtilegar og skipulagðar',
+            'Nokkrar myndir og grafík notaðar',
+            'Punktar notaðir en stundum of mikill texti',
+            'Litanotkun ásættanleg',
+            'Skipulag skýrt en gæti verið betra'
+          ]
+        },
+        {
+          level: 'Ásættanleg vinna (5-6)',
+          score: 5.5,
+          color: 'bg-yellow-50 border-yellow-500',
+          items: [
+            'Glærur einfaldar en virka',
+            'Of mikill texti á glærum',
+            'Lítil notkun á myndum eða grafík',
+            'Svarthvítar eða lítil litanotkun',
+            'Skipulag óljóst á köflum'
+          ]
+        },
+        {
+          level: 'Þarfnast endurbóta (0-4)',
+          score: 2,
+          color: 'bg-red-50 border-red-500',
+          items: [
+            'Glærur óskipulagðar eða ólesanlegar',
+            'Eingöngu texti, engar myndir',
+            'Of mikill texti sem erfitt er að fylgjast með',
+            'Engin sjónræn hönnun',
+            'Óljóst skipulag'
+          ]
+        }
+      ]
+    },
+    {
+      id: 'flutningur',
+      title: '3. Flutningur',
+      weight: 25,
+      categories: [
+        {
+          level: 'Framúrskarandi (9-10)',
+          score: 9.5,
+          color: 'bg-green-50 border-green-500',
+          items: [
+            'Skýr og öruggur flutningur',
+            'Talar skýrt og í kringum punkta á glærum',
+            'Getur talað án þess að lesa upp úr texta',
+            'Talar út fyrir efnið og glærur, ekki bara tilbúinn texti',
+            'Sýnir sjálfsöryggi og góðan undirbúning',
+            'Þekkir efnið svo vel að handrit er ekki nauðsynlegt',
+            'Góður flutningur sem sýnir skilning'
+          ]
+        },
+        {
+          level: 'Góð vinna (7-8)',
+          score: 7.5,
+          color: 'bg-blue-50 border-blue-500',
+          items: [
+            'Talar skýrt að mestu',
+            'Notar glærur sem stuðning en les ekki bara upp',
+            'Sýnir nokkurt sjálfsöryggi',
+            'Stundum lesið úr handriti en ekki alltaf',
+            'Góður undirbúningur'
+          ]
+        },
+        {
+          level: 'Ásættanleg vinna (5-6)',
+          score: 5.5,
+          color: 'bg-yellow-50 border-yellow-500',
+          items: [
+            'Talar óljóst eða of hljótt á köflum',
+            'Les að mestu beint af glærum',
+            'Sýnir takmarkaða þekkingu á efninu',
+            'Les úr handriti að mestu',
+            'Ónóg undirbúningur'
+          ]
+        },
+        {
+          level: 'Þarfnast endurbóta (0-4)',
+          score: 2,
+          color: 'bg-red-50 border-red-500',
+          items: [
+            'Les eingöngu beint upp af glærum',
+            'Talar óskýrt eða of hljótt',
+            'Sýnir ekkert sjálfsöryggi',
+            'Enginn undirbúningur augljós',
+            'Getur ekki svarað spurningum um efnið'
+          ]
+        }
+      ]
+    },
+    {
+      id: 'efnistok',
+      title: '4. Efnistök og skilningur',
+      weight: 25,
+      categories: [
+        {
+          level: 'Framúrskarandi (9-10)',
+          score: 9.5,
+          color: 'bg-green-50 border-green-500',
+          items: [
+            'Sýnir fram á djúpan skilning á efninu',
+            'Getur útskýrt flókið efni á einfaldan hátt',
+            'Hljómar eins og sérfræðingur um efnið',
+            'Allar helstu upplýsingar koma skýrt fram',
+            'Náð að tengja efni vel saman',
+            'Ítarlegar og skýrar upplýsingar',
+            'Sýnir áhuga á efninu',
+            'Verkefnið fær mann til að hugsa og spyrja spurninga',
+            'Aflaði sér mikið af upplýsingum og valdi það mikilvægasta',
+            'Getur kennt öðrum efnið á skiljanlegan hátt'
+          ]
+        },
+        {
+          level: 'Góð vinna (7-8)',
+          score: 7.5,
+          color: 'bg-blue-50 border-blue-500',
+          items: [
+            'Sýnir góðan skilning á efninu',
+            'Flestar upplýsingar koma fram',
+            'Getur útskýrt meginefnið vel',
+            'Nokkur tengsl á milli efnisatriða',
+            'Sýnir áhuga'
+          ]
+        },
+        {
+          level: 'Ásættanleg vinna (5-6)',
+          score: 5.5,
+          color: 'bg-yellow-50 border-yellow-500',
+          items: [
+            'Grunnupplýsingar koma fram',
+            'Skilningur takmarkaður á köflum',
+            'Vantar mikilvægar upplýsingar',
+            'Lítil tengsl á milli efnisatriða',
+            'Takmarkaður áhugi'
+          ]
+        },
+        {
+          level: 'Þarfnast endurbóta (0-4)',
+          score: 2,
+          color: 'bg-red-50 border-red-500',
+          items: [
+            'Sýnir lítinn sem engan skilning',
+            'Margar mikilvægar upplýsingar vantar',
+            'Getur ekki útskýrt efnið',
+            'Engin tengsl á milli efnisatriða',
+            'Enginn áhugi augljós'
+          ]
+        }
+      ]
+    }
+  ];
+
+  return (
+    <div className="max-w-5xl mx-auto p-6 bg-gray-50 min-h-screen">
+      <div className="bg-white rounded-lg shadow-lg p-8 mb-6">
+        <h1 className="text-3xl font-bold text-gray-800 mb-4">
+          Matskvarði fyrir verkefni og kynningar
+        </h1>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Nafn nemanda
+            </label>
+            <input
+              type="text"
+              value={studentName}
+              onChange={(e) => setStudentName(e.target.value)}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              placeholder="Sláðu inn nafn"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Heiti verkefnis
+            </label>
+            <input
+              type="text"
+              value={projectTitle}
+              onChange={(e) => setProjectTitle(e.target.value)}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              placeholder="Sláðu inn heiti verkefnis"
+            />
+          </div>
+        </div>
+
+        <div className="bg-indigo-100 rounded-lg p-4 mb-4">
+          <div className="flex justify-between items-center">
+            <span className="text-lg font-semibold text-indigo-900">
+              Heildareinkunn:
+            </span>
+            <span className="text-3xl font-bold text-indigo-600">
+              {calculateTotal()}/10
+            </span>
+          </div>
+        </div>
+
+        <button
+          onClick={exportResults}
+          className="w-full bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition flex items-center justify-center gap-2"
+        >
+          <Download size={20} />
+          Sækja matsskýrslu
+        </button>
+      </div>
+
+      {criteria.map((criterion) => (
+        <div key={criterion.id} className="bg-white rounded-lg shadow-md mb-6 overflow-hidden">
+          <button
+            onClick={() => toggleSection(criterion.id)}
+            className="w-full px-6 py-4 bg-indigo-600 text-white font-semibold text-left flex justify-between items-center hover:bg-indigo-700 transition"
+          >
+            <span className="text-lg">{criterion.title}</span>
+            <div className="flex items-center gap-3">
+              {selectedScores[criterion.id] !== undefined && (
+                <span className="bg-white text-indigo-600 px-3 py-1 rounded-full text-sm font-bold">
+                  {selectedScores[criterion.id]}/10
+                </span>
+              )}
+              {expandedSections[criterion.id] ? <ChevronUp /> : <ChevronDown />}
+            </div>
+          </button>
+          
+          {expandedSections[criterion.id] && (
+            <div className="p-6">
+              {criterion.categories.map((category, idx) => (
+                <div key={idx} className={`mb-6 p-4 rounded-lg border-l-4 ${category.color} cursor-pointer hover:shadow-md transition`}
+                     onClick={() => handleScoreChange(criterion.id, category.score)}>
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="font-bold text-lg text-gray-800">
+                      {category.level}
+                    </h3>
+                    <input
+                      type="radio"
+                      name={criterion.id}
+                      checked={selectedScores[criterion.id] === category.score}
+                      onChange={() => handleScoreChange(criterion.id, category.score)}
+                      className="w-5 h-5 text-indigo-600"
+                      onClick={(e) => e.stopPropagation()}
+                    />
+                  </div>
+                  <ul className="space-y-2">
+                    {category.items.map((item, itemIdx) => (
+                      <li key={itemIdx} className="flex items-start">
+                        <span className="text-indigo-600 mr-2 mt-1">•</span>
+                        <span className="text-gray-700">{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+
+              <div className="mt-6">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Athugasemdir fyrir þennan þátt:
+                </label>
+                <textarea
+                  value={comments[criterion.id] || ''}
+                  onChange={(e) => handleCommentChange(criterion.id, e.target.value)}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                  rows="3"
+                  placeholder="Skrifaðu athugasemdir hér..."
+                />
+              </div>
+            </div>
+          )}
+        </div>
+      ))}
+
+      <div className="bg-indigo-50 rounded-lg p-6 mt-8 border-l-4 border-indigo-600">
+        <h2 className="font-bold text-xl mb-3 text-indigo-900">Leiðbeiningar</h2>
+        <ul className="space-y-2 text-gray-700">
+          <li className="flex items-start">
+            <span className="text-indigo-600 mr-2">1.</span>
+            <span>Fylltu inn nafn nemanda og heiti verkefnis efst</span>
+          </li>
+          <li className="flex items-start">
+            <span className="text-indigo-600 mr-2">2.</span>
+            <span>Smelltu á hvern þátt til að opna hann</span>
+          </li>
+          <li className="flex items-start">
+            <span className="text-indigo-600 mr-2">3.</span>
+            <span>Veldu það stig sem á best við með því að smella á kassann eða radiohnappinn</span>
+          </li>
+          <li className="flex items-start">
+            <span className="text-indigo-600 mr-2">4.</span>
+            <span>Skrifaðu athugasemdir fyrir hvern þátt ef þú vilt</span>
+          </li>
+          <li className="flex items-start">
+            <span className="text-indigo-600 mr-2">5.</span>
+            <span>Heildareinkunn reiknas sjálfkrafa sem meðaltal allra þátta</span>
+          </li>
+          <li className="flex items-start">
+            <span className="text-indigo-600 mr-2">6.</span>
+            <span>Smelltu á "Sækja matsskýrslu" til að vista niðurstöðurnar</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  );
+};
+
+export default MatskvardiVerkefni;
